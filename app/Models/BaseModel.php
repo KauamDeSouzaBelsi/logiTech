@@ -6,13 +6,18 @@ declare(strict_types=1);
 namespace App\models;
 
 use Config\Database;
-
 use PDO;
 
 
-class Chamado {
+class BaseModel {
+
+    protected PDO $pdo;
 
     protected string $tabela = 'chamados';
+
+    public function __construct() {
+        $this->pdo = Database::getConexao();
+    }
 
     public function listarTodos(): array {
         $sql = "SELECT c.id, c.titulo, c.descrição AS descricao, c.prioridade, c.status, c.criado_em, t.nome AS tecnico_nome
@@ -33,15 +38,6 @@ class Chamado {
         return $resultado ?: null;
     }
 
-    public function criar(string $titulo, string $descricao, string $prioridade = 'Media') : bool{
-        $sql = "INSERT INTO chamados (titulo, descrição, prioridade) VALUES (:titulo, :descricao, :prioridade)";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
-        $stmt->bindParam(':descricao', $descricao, PDO::PARAM_STR);
-        $stmt->bindParam(':prioridade', $prioridade, PDO::PARAM_STR);
-
-        return $stmt->execute();
-    }
 
 
     public function atualizar(int $id, string $titulo, string $descricao, string $prioridade, string $status): bool {

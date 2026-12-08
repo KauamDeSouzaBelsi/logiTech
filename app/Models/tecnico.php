@@ -11,6 +11,7 @@ use PDO;
 class Tecnico extends BaseModel{
 
 protected string $tabela = "tecnicos";
+protected PDO $pdo;
 
     public function listarAtivos(): array {
         $sql = "SELECT * FROM {$this->tabela} WHERE ativo = true";

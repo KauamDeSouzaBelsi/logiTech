@@ -1,22 +1,12 @@
-<?php
-$chamadoExistente = $chamado ?? [];
-$chamado = array_merge([
-    'id' => 0,
-    'titulo' => '',
-    'prioridade' => 'Baixa',
-    'status' => 'Aberto',
-    'descricao' => '',
-], is_array($chamadoExistente) ? $chamadoExistente : []);
-?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar chamado #<?= (int) ($chamado['id'] ?? 0) ?></title>
+    <title>Editar chamado #<?= (int) $chamado['id'] ?></title>
 </head>
 <body>
-    <h2>Editar chamado #<?= (int) ($chamado['id'] ?? 0) ?></h2>
+    <h2>Editar chamado #<?= (int) $chamado['id'] ?></h2>
 
     <?php if(!empty($erros)): ?>
         <ul>

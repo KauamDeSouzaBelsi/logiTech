@@ -31,7 +31,7 @@ $metodo = $segmentos[1] ?? 'index';
 
 $parametros = array_splice($segmentos, 2);
 
-$caminhoArquivo = "App\\Controller\\{$controllerNome}";
+$caminhoArquivo = "App\\Controllers\\{$controllerNome}";
 
 
     if(class_exists($caminhoArquivo)){

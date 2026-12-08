@@ -7,7 +7,7 @@
 </head>
 <body>  
     <?php 
-        if($mensagem ?? false):
+        if($mensagem):
     ?>
 
     <p><?= htmlspecialchars($mensagem) ?></p>
@@ -16,13 +16,14 @@
     <a href="?url=chamado/criar"> Novo chamado </a>
     <ul>
         <?php
-            foreach ($chamados ?? [] as $c):
+            foreach ($chamados as $c):
         ?>
 
         <li>
             <strong>#<?= $c['id'] ?> - <?= htmlspecialchars($c['titulo']) ?></strong>
             [<?= htmlspecialchars($c['descricao']) ?> | <?= htmlspecialchars($c['prioridade']) ?> | <?= htmlspecialchars($c['status']) ?>]
             - Técnico: <?= htmlspecialchars($c['tecnico_nome'] ?? 'Não atribuído') ?>
+            <a href="?url=chamado/editar/<?= $c['id'] ?>">Editar</a>
             <form action="?url=chamado/excluir" method="POST">
                 <input type="hidden" name="id" value="<?= $c['id'] ?>">
                 <button type="submit"> Excluir</button>
@@ -33,4 +34,3 @@
 
     </ul>
 </body>
-</html>
