@@ -1,42 +1,48 @@
 <?php 
 declare(strict_types=1);
 
-// Capturar todsa a URL
-$url = $_GET['url'] ?? 'chamado/index';
+session_start();
 
-// Limpa barras extras e divide a URL em um array
-$urlLimpa = trim($url,'/');
-$segmentos = explode('/', $urlLimpa);
+$autoLoadPath = __DIR__ . '/../vendor/autoload.php';
 
-// Definir controller
-$controllerNome = ucfirst($segmentos[0]). 'Controler';
+if (!file_exists($autoLoadPath)) {
+    http_response_code(500);
+    exit('Erro: execute "composer dump-autoload" para gerar o autoload.php');
+}
 
-// DEfinir metodo
+require_once $autoLoadPath;
+
+// Priorizar $_GET url senão, vamos pegar o URI
+if(isset($_GET['url'])){
+    $url = $_GET['url'];
+} else{
+    $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $url = trim($uri, '/');
+    if($url === ''){
+        $url = 'chamado/index';
+    }
+}
+
+$segmentos = explode('/', trim($url, '/'));
+
+$controllerNome = ucfirst($segmentos[0]) . 'Controller';
+
 $metodo = $segmentos[1] ?? 'index';
 
-// Defini o parametro
-$parametros = array_slice($segmentos,2);
+$parametros = array_splice($segmentos, 2);
 
-// caminho do Controller
-$caminhoArquivo = __DIR__ . "/../app/controllers{$controllerNome}.php";
+$caminhoArquivo = "App\\Controller\\{$controllerNome}";
 
-if(file_exists($caminhoArquivo)){
-    require_once $caminhoArquivo;
-    if(class_exists($controllerNome)){
-        $controller = new $controllerNome();
+
+    if(class_exists($caminhoArquivo)){
+        $controller = new $caminhoArquivo();
         if(method_exists($controller, $metodo)){
-            // Chama o metodo passando os parametros
             call_user_func_array([$controller, $metodo], $parametros);
-        }else{
+        } else {
             http_response_code(404);
-            echo "<h1> erro 404</h1> <p>Ação {$metodo} não encontrada</p>";
+            echo "<h1>Erro 404</h1><p>Ação {$metodo} não encontrada no controller</p>";
         }
-    }else{
+    } else {
         http_response_code(500);
-        echo "<h1> erro 500</h1> <p> Classe {$controllerNome} mal configurada </p>";
+        echo "<h1>Erro 500</h1><p>Classe {$controllerNome} mal configurada</p>";
     }
-}else{
-    http_response_code(404);
-    echo "<h1> erro 404 </h1> <p> Pagina ou recurso {$segmentos[0]} não existe. </p>";
-}
-?>
